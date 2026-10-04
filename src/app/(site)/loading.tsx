@@ -1,0 +1,1 @@
+export default function SiteLoading(){return <main className="wrap page"><div className="skeleton" style={{height:78,width:"70%",marginBottom:26}}/><div className="skeleton" style={{height:18,width:"48%",marginBottom:44}}/><div className="skeleton" style={{height:360,width:"100%"}}/></main>}
