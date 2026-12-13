@@ -22,37 +22,58 @@ const clean = (h: string) =>
     allowedAttributes: { a: ["href", "target", "rel"], img: ["src", "alt", "title"] },
     allowedSchemes: ["http", "https", "mailto"],
     allowedSchemesByTag: { img: ["https"] },
-    transformTags: { a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer", target: "_blank" }) },
+    transformTags: {
+      a: sanitizeHtml.simpleTransform("a",
+        {
+          rel: "noopener noreferrer",
+          target: "_blank"
+        }
+      )
+    },
   });
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  if (!isValidObjectId(params.id)) return bad("That post doesn't exist.", 404);
+  if (!isValidObjectId(params.id)) {
+    return bad("That post doesn't exist.", 404);
+  }
   const p = schema.safeParse(await req.json().catch(() => null));
-  if (!p.success) return bad(`Check this field: ${p.error.issues[0]?.path.join(".") ?? ""}. ${p.error.issues[0]?.message ?? ""}`);
+  if (!p.success) {
+    return bad(`Check this field: ${p.error.issues[0]?.path.join(".") ?? ""}. ${p.error.issues[0]?.message ?? ""}`);
+  }
   await db();
   const cur = await Post.findById(params.id).lean<any>();
-  if (!cur) return bad("That post no longer exists.", 404);
+  if (!cur) {
+    return bad("That post no longer exists.", 404);
+  }
   const set: Record<string, unknown> = { ...p.data };
-  if (typeof p.data.bodyHtml === "string") set.bodyHtml = clean(p.data.bodyHtml);
+  if (typeof p.data.bodyHtml === "string") {
+    set.bodyHtml = clean(p.data.bodyHtml);
+  }
   const next = { ...cur, ...set } as Record<string, any>;
   const words = sanitizeHtml(String(next.bodyHtml ?? ""), { allowedTags: [] }).trim().split(/\s+/).filter(Boolean).length;
   set.readingTime = Math.max(1, Math.ceil(words / 200));
   if (next.status === "published") {
     const miss = [!String(next.excerpt).trim() && "an excerpt", words === 0 && "some body text"].filter(Boolean);
     if (miss.length) return bad(`To publish this post, add ${miss.join(" and ")}.`);
-    if (!cur.publishedAt) set.publishedAt = new Date();
+    if (!cur.publishedAt) {
+      set.publishedAt = new Date();
+    }
   }
   try {
     await Post.findByIdAndUpdate(params.id, { $set: set });
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({
+      ok: true
+    });
   } catch (e) {
     return (e as { code?: number }).code === 11000 ? bad("That URL slug is already used by another post.", 409) : bad("Couldn't save the post. Try again.", 500);
   }
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-  if (!isValidObjectId(params.id)) return bad("That post doesn't exist.", 404);
+  if (!isValidObjectId(params.id)) {
+    return bad("That post doesn't exist.", 404);
+  }
   await db();
   return (await Post.findByIdAndDelete(params.id)) ? NextResponse.json({ ok: true }) : bad("That post no longer exists.", 404);
 }

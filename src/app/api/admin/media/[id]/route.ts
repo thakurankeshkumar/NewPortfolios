@@ -7,7 +7,10 @@ import { listMedia } from "@/lib/media";
 import { Media } from "@/models";
 
 const bad = (error: string, status: number) => NextResponse.json({ ok: false, error }, { status });
-const patch = z.object({ alt: z.string().trim().min(1, "Alt text is required").max(200), caption: z.string().trim().max(300) }).partial().strict();
+const patch = z.object({
+  alt: z.string().trim().min(1, "Alt text is required").max(200),
+  caption: z.string().trim().max(300)
+}).partial().strict();
 
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
   if (!isValidObjectId(params.id)) return bad("That image doesn't exist.", 404);
@@ -18,14 +21,22 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
 }
 
 export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
-  if (!isValidObjectId(params.id)) return bad("That image doesn't exist.", 404);
+  if (!isValidObjectId(params.id)) {
+    return bad("That image doesn't exist.", 404);
+  }
   await db();
   const m = await Media.findById(params.id);
-  if (!m) return bad("That image no longer exists.", 404);
+  if (!m) {
+    return bad("That image no longer exists.", 404);
+  }
   const [item] = await listMedia({ _id: m._id });
-  if (item?.usedIn.length) return bad(`This image is used in: ${item.usedIn.join(", ")}. Replace it there first.`, 409);
+  if (item?.usedIn.length) {
+    return bad(`This image is used in: ${item.usedIn.join(", ")}. Replace it there first.`, 409);
+  }
   try {
-    if (!m.publicId.startsWith("seed/") && !(await destroyAsset(m.publicId))) return bad("Cloudinary couldn't delete the file. Try again.", 502);
+    if (!m.publicId.startsWith("seed/") && !(await destroyAsset(m.publicId))) {
+      return bad("Cloudinary couldn't delete the file. Try again.", 502);
+    }
   } catch (e) {
     return bad(e instanceof Error ? e.message : "Cloudinary couldn't delete the file. Try again.", 502);
   }

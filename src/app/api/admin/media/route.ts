@@ -21,22 +21,39 @@ export async function GET(req: NextRequest) {
   try {
     await db();
     const hash = req.nextUrl.searchParams.get("hash");
-    return NextResponse.json({ ok: true, items: await listMedia(hash ? { hash } : {}) });
+    return NextResponse.json({
+      ok: true,
+      items: await listMedia(hash ? { hash } : {})
+    });
   } catch {
-    return NextResponse.json({ ok: false, error: "Couldn't load your media library. Reload and try again." }, { status: 500 });
+    return NextResponse.json({
+      ok: false,
+      error: "Couldn't load your media library. Reload and try again."
+    }, { status: 500 });
   }
 }
 
 export async function POST(req: NextRequest) {
   const p = reg.safeParse(await req.json().catch(() => null));
   if (!p.success || !p.data.url.startsWith(`https://res.cloudinary.com/${cloudName()}/`))
-    return NextResponse.json({ ok: false, error: "That upload couldn't be verified." }, { status: 400 });
+    return NextResponse.json({
+      ok: false,
+      error: "That upload couldn't be verified."
+    }, { status: 400 });
   await db();
   try {
     const d = await Media.create(p.data);
     const [item] = await listMedia({ _id: d._id });
-    return NextResponse.json({ ok: true, item });
+    return NextResponse.json({
+      ok: true,
+      item
+    });
   } catch {
-    return NextResponse.json({ ok: false, error: "Couldn't save the image to your library." }, { status: 500 });
+    return NextResponse.json({
+      ok: false,
+      error: "Couldn't save the image to your library."
+    }, {
+      status: 500
+    });
   }
 }
