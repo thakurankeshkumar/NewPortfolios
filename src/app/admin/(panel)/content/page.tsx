@@ -10,6 +10,18 @@ export default async function Page() {
   const s = await getSettings();
   await db();
   const ids = s.content.items.map((i) => i.thumbId).filter((x) => /^[a-f\d]{24}$/i.test(x));
-  const media = await Media.find({ _id: { $in: ids } }).lean<{ _id: unknown; url: string }[]>();
-  return <ContentForm initial={{ content: s.content }} thumbs={Object.fromEntries(media.map((m) => [String(m._id), m.url]))} />;
+  const media = await Media.find({
+    _id: {
+      $in: ids
+    }
+  }).lean<{
+    _id: unknown;
+    url: string
+  }[]>();
+  return <ContentForm initial={{
+    content: s.content
+  }}
+    thumbs={
+      Object.fromEntries(media.map((m) => [String(m._id), m.url]))
+    } />;
 }

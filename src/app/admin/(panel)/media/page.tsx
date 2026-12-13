@@ -1,7 +1,9 @@
 import MediaLibrary from "@/components/MediaLibrary";
 import { PageHead } from "@/components/admin-ui";
 
-export const metadata = { title: "Media" };
+export const metadata = {
+  title: "Media"
+};
 
 export default function MediaPage() {
   return (

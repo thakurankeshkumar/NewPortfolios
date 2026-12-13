@@ -13,7 +13,8 @@ export default function HomeForm({ initial }: { initial: S }) {
       <h2 className="serif sub">Hero</h2>
       <Text label="Headline" value={v.hero.headline} onChange={(x) => set("hero", { headline: x })} hint="Put *asterisks* around the word to underline." />
       <Area label="Intro" rows={3} value={v.hero.intro} onChange={(x) => set("hero", { intro: x })} />
-      <div className="two"><Text label="Location" value={v.hero.location} onChange={(x) => set("hero", { location: x })} /><Text label="Availability (next to the time)" value={v.hero.availability} onChange={(x) => set("hero", { availability: x })} /></div>
+      <div className="two">
+        <Text label="Location" value={v.hero.location} onChange={(x) => set("hero", { location: x })} /><Text label="Availability (next to the time)" value={v.hero.availability} onChange={(x) => set("hero", { availability: x })} /></div>
       <Text label="Footer status line" value={v.hero.status} onChange={(x) => set("hero", { status: x })} />
       <h2 className="serif sub">Sections on the home page</h2>
       <div className="checks">{BLOCKS.map(([k, label]) => <Check key={k} label={label} checked={v.home.blocks[k]} onChange={(x) => set("home", { blocks: { ...v.home.blocks, [k]: x } })} />)}</div>

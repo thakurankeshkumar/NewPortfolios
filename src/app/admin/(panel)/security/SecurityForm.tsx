@@ -12,11 +12,26 @@ export default function SecurityForm() {
   async function save() {
     setBusy(true);
     try {
-      const d = await (await fetch("/api/admin/security", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) })).json().catch(() => ({}));
+      const d = await (
+        await fetch("/api/admin/security",
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify(f)
+          }
+        )).json().catch(() => ({}));
       if (!d.ok) say(d.error ?? "Couldn't update. Try again.", true);
-      else { say("Updated. Use the new details next time you sign in."); setF({ currentPassword: "", username: "", newPassword: "", newSecretCode: "" }); }
-    } catch { say("Couldn't reach the server. Try again.", true); }
-    setBusy(false); setAsk(false);
+      else {
+        say("Updated. Use the new details next time you sign in.");
+        setF({ currentPassword: "", username: "", newPassword: "", newSecretCode: "" });
+      }
+    } catch {
+      say("Couldn't reach the server. Try again.", true);
+    }
+    setBusy(false);
+    setAsk(false);
   }
   return (
     <div className="apage form">
@@ -27,7 +42,11 @@ export default function SecurityForm() {
       <h2 className="serif sub">Confirm it's you</h2>
       <Text label="Current password" type="password" value={f.currentPassword} onChange={up("currentPassword")} autoComplete="current-password" />
       {!ask ? <button className="btn p" disabled={busy || !f.currentPassword || !(f.username || f.newPassword || f.newSecretCode)} onClick={() => setAsk(true)}>Update</button> : (
-        <div className="acts"><span>Apply these changes?</span><button className="btn p" disabled={busy} onClick={save}>{busy ? "Updating…" : "Yes, update"}</button><button className="btn" onClick={() => setAsk(false)}>Cancel</button></div>
+        <div className="acts">
+          <span>Apply these changes?</span>
+          <button className="btn p" disabled={busy} onClick={save}>{busy ? "Updating…" : "Yes, update"}</button>
+          <button className="btn" onClick={() => setAsk(false)}>Cancel</button>
+        </div>
       )}
       {node}
     </div>

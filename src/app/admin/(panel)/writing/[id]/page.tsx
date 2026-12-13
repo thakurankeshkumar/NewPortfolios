@@ -14,8 +14,18 @@ export default async function Page({ params }: { params: { id: string } }) {
   if (!d) notFound();
   const m = d.coverMedia;
   const initial: PState = {
-    id: String(d._id), title: d.title, slug: d.slug, excerpt: d.excerpt ?? "", tags: (d.tags ?? []).join(", "), status: d.status, bodyHtml: d.bodyHtml ?? "",
-    cover: m?.url ? { id: String(m._id), url: m.url, alt: m.alt ?? "" } : null,
+    id: String(d._id),
+    title: d.title,
+    slug: d.slug,
+    excerpt: d.excerpt ?? "",
+    tags: (d.tags ?? []).join(", "),
+    status: d.status,
+    bodyHtml: d.bodyHtml ?? "",
+    cover: m?.url ? {
+      id: String(m._id),
+      url: m.url,
+      alt: m.alt ?? ""
+    } : null,
   };
   return <PostForm initial={initial} />;
 }

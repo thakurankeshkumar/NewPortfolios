@@ -15,7 +15,10 @@ export default function InboxClient({ initial }: { initial: Msg[] }) {
   const [confirm, setConfirm] = useState(false);
   const [toast, setToast] = useState<{ t: string; bad?: boolean } | null>(null);
 
-  const say = (t: string, bad = false) => { setToast({ t, bad }); setTimeout(() => setToast(null), 3500); };
+  const say = (t: string, bad = false) => {
+    setToast({ t, bad });
+    setTimeout(() => setToast(null), 3500);
+  };
   const shown = msgs.filter((m) => (tab === "archived" ? m.isArchived : tab === "starred" ? m.isStarred && !m.isArchived : !m.isArchived));
   const cur = msgs.find((m) => m.id === sel) ?? null;
   function notifyUnread(delta: number) {
@@ -31,7 +34,13 @@ export default function InboxClient({ initial }: { initial: Msg[] }) {
     const afterCounted = Boolean(before && afterUnread && !afterArchived);
     setMsgs((l) => l.map((m) => (m.id === id ? { ...m, ...c } : m)));
     try {
-      const r = await fetch(`/api/admin/messages/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(c) });
+      const r = await fetch(`/api/admin/messages/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(c)
+      });
       const d = await r.json().catch(() => ({}));
       if (!d.ok) throw new Error(d.error);
       if (beforeCounted !== afterCounted) notifyUnread(afterCounted ? 1 : -1);
@@ -43,7 +52,9 @@ export default function InboxClient({ initial }: { initial: Msg[] }) {
   }
   async function remove(id: string) {
     try {
-      const r = await fetch(`/api/admin/messages/${id}`, { method: "DELETE" });
+      const r = await fetch(`/api/admin/messages/${id}`, {
+        method: "DELETE"
+      });
       const d = await r.json().catch(() => ({}));
       if (!d.ok) throw new Error(d.error);
       const deleted = msgs.find((m) => m.id === id);
@@ -75,15 +86,22 @@ export default function InboxClient({ initial }: { initial: Msg[] }) {
           <button key={m.id} className={`row ${sel === m.id ? "sel" : ""}`} onClick={() => open(m)}>
             <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
               {!m.isRead && <span className="dot" style={{ margin: 0 }} aria-label="Unread" />}
-              <strong style={{ fontWeight: m.isRead ? 400 : 600 }}>{m.name}</strong>
-              <span className="mono">{LABEL[m.type]}</span>{m.isStarred && <span aria-label="Starred">★</span>}
+              <strong style={{ fontWeight: m.isRead ? 400 : 600 }}>
+                {m.name}
+              </strong>
+              <span className="mono">
+                {LABEL[m.type]}
+              </span>
+              {m.isStarred && <span aria-label="Starred">★</span>}
             </div>
-            <div className="pv">{m.body}</div>
+            <div className="pv">
+              {m.body}
+            </div>
           </button>
         ))}
       </div>
       <div className={`detail ${cur ? "mobile-open" : ""}`}>
-        {!cur ? <p style={{ color: "var(--muted)" }}>Select a message to read it.</p> : (
+        {!cur ? <p style={{ padding: 20, color: "var(--muted)" }}>Select a message to read it.</p> : (
           <>
             <h1 className="serif" style={{ fontSize: 28 }}>{cur.name}</h1>
             <p className="mono" style={{ margin: "6px 0 20px" }}>{cur.email} · {LABEL[cur.type]}{cur.service ? ` · ${cur.service}` : ""} · <span suppressHydrationWarning>{new Date(cur.createdAt).toLocaleString()}</span></p>
@@ -94,14 +112,28 @@ export default function InboxClient({ initial }: { initial: Msg[] }) {
               <button className="btn" onClick={() => change(cur.id, { isArchived: !cur.isArchived }, cur.isArchived ? "Moved to inbox" : "Archived")}>{cur.isArchived ? "Move to inbox" : "Archive"}</button>
               <button className="btn" onClick={() => change(cur.id, { isRead: false }, "Marked unread")}>Mark unread</button>
               <select value={cur.status} onChange={(e) => change(cur.id, { status: e.target.value as Msg["status"] }, "Status updated")} aria-label="Status" className="btn">
-                <option value="new">New</option><option value="in-progress">In progress</option><option value="done">Done</option>
+                <option value="new">New</option>
+                <option value="in-progress">In progress</option>
+                <option value="done">Done</option>
               </select>
               <button className="btn d" onClick={() => setConfirm(true)}>Delete</button>
             </div>
           </>
         )}
       </div>
-      {confirm && cur && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) setConfirm(false); }}><div className="admin-confirm" role="dialog" aria-modal="true" aria-labelledby="delete-title"><span className="admin-confirm-icon">!</span><h2 id="delete-title">Delete this message?</h2><p>This permanently removes the message from <strong>{cur.name}</strong>. This action cannot be undone.</p><div className="acts"><button className="btn" onClick={() => setConfirm(false)}>Cancel</button><button className="btn d" onClick={() => remove(cur.id)}>Delete message</button></div></div></div>}
+      {confirm && cur && <div className="admin-modal-backdrop" role="presentation" onMouseDown={(e) => {
+        if (e.target === e.currentTarget) setConfirm(false);
+      }}>
+        <div className="admin-confirm" role="dialog" aria-modal="true" aria-labelledby="delete-title">
+          <span className="admin-confirm-icon">!</span>
+          <h2 id="delete-title">Delete this message?</h2>
+          <p>This permanently removes the message from <strong>{cur.name}</strong>. This action cannot be undone.</p>
+          <div className="acts">
+            <button className="btn" onClick={() => setConfirm(false)}>Cancel</button>
+            <button className="btn d" onClick={() => remove(cur.id)}>Delete message</button>
+          </div>
+        </div>
+      </div>}
       {toast && <div className={`toast ${toast.bad ? "bad" : ""}`} role="status">{toast.t}</div>}
     </div>
   );

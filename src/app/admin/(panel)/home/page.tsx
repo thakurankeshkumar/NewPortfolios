@@ -6,5 +6,9 @@ export const metadata = { title: "Home page" };
 
 export default async function Page() {
   const s = await getSettings();
-  return <HomeForm initial={{ hero: s.hero, home: s.home, currently: s.currently }} />;
+  return <HomeForm initial={{
+    hero: s.hero,
+    home: s.home,
+    currently: s.currently
+  }} />;
 }
