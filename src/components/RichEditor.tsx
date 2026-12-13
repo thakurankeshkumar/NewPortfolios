@@ -14,7 +14,11 @@ export default function RichEditor({ value, onChange }: { value: string; onChang
     content: value,
     immediatelyRender: false,
     onUpdate: ({ editor: e }) => onChange(e.getHTML()),
-    editorProps: { attributes: { class: "prose rte", "aria-label": "Post body" } },
+    editorProps: { 
+      attributes: { 
+        class: "prose rte", "aria-label": "Post body" 
+      } 
+    },
   });
   if (!editor) return <div className="rte muted">Loading editor…</div>;
   const c = () => editor.chain().focus();

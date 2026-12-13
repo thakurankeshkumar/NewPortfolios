@@ -29,7 +29,9 @@ export default function ProjectShowcase({ projects }: { projects: PubProject[] }
             </button>
           ))}
         </div>
-        <span className="mono project-count">{String(filtered.length).padStart(2, "0")} shown</span>
+        <span className="mono project-count">{String(filtered.length).padStart(2, "0")}
+          shown
+        </span>
       </div>
       <div className="project-grid-new">
         {filtered.map((project, index) => (
@@ -47,7 +49,11 @@ export default function ProjectShowcase({ projects }: { projects: PubProject[] }
               {project.coverUrl ? <img src={optimize(project.coverUrl, 1000)} alt={project.coverAlt} loading="lazy" /> : <span className="mono">PROJECT / {String(index + 1).padStart(2, "0")}</span>}
               <span className="project-arrow">↗</span>
             </div>
-            <div className="project-card-meta"><span>{String(project.year)}</span><span>{labelFor(project.type)}</span></div>
+            <div className="project-card-meta"><span>
+              {String(project.year)}
+            </span>
+              <span>{labelFor(project.type)}</span>
+            </div>
             <h3>{project.title}</h3>
             <p>{project.summary}</p>
             {project.stack.length > 0 && <small>{project.stack.slice(0, 4).join(" · ")}</small>}
@@ -55,7 +61,10 @@ export default function ProjectShowcase({ projects }: { projects: PubProject[] }
           </Link>
         ))}
       </div>
-      {filtered.length === 0 && <p className="project-empty">No featured work in this category yet.</p>}
+      {filtered.length === 0 && <p className="project-empty">
+        No featured work in this category yet.
+      </p>
+      }
     </>
   );
 }

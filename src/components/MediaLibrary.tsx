@@ -10,7 +10,10 @@ async function sha256(f: File) {
   return Array.from(new Uint8Array(d)).map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-function Detail({ item, onSave, onDelete }: { item: MediaItem; onSave: (alt: string, caption: string) => void; onDelete: () => void }) {
+function Detail({ item, onSave, onDelete }: {
+  item: MediaItem;
+  onSave: (alt: string, caption: string) => void; onDelete: () => void
+}) {
   const [alt, setAlt] = useState(item.alt);
   const [cap, setCap] = useState(item.caption);
   const [ask, setAsk] = useState(false);
@@ -19,12 +22,28 @@ function Detail({ item, onSave, onDelete }: { item: MediaItem; onSave: (alt: str
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={optimize(item.url, 600)} alt={item.alt} />
       <p className="mono">{item.width}×{item.height} · {fmt(item.bytes)} · {item.folder}</p>
-      <div className="field"><label htmlFor="alt">Alt text (required)</label><input id="alt" value={alt} onChange={(e) => setAlt(e.target.value)} /></div>
-      <div className="field"><label htmlFor="cap">Caption</label><input id="cap" value={cap} onChange={(e) => setCap(e.target.value)} /></div>
-      <p style={{ marginBottom: 14 }}>{item.usedIn.length ? `Used in: ${item.usedIn.join(", ")}` : "Not used anywhere yet."}</p>
+      <div className="field"><label htmlFor="alt">
+        Alt text (required)
+      </label>
+        <input id="alt" value={alt} onChange={(e) => setAlt(e.target.value)} />
+      </div>
+      <div className="field">
+        <label htmlFor="cap">Caption</label>
+        <input id="cap" value={cap} onChange={(e) => setCap(e.target.value)} />
+      </div>
+      <p style={{ marginBottom: 14 }}>
+        {item.usedIn.length ? `Used in: ${item.usedIn.join(", ")}` : "Not used anywhere yet."}
+      </p>
       <div className="acts">
-        <button className="btn p" disabled={!alt.trim()} onClick={() => onSave(alt, cap)}>Save changes</button>
-        {!ask ? <button className="btn d" onClick={() => setAsk(true)}>Delete</button> : <span className="delete-prompt">Delete this image for good? <button className="btn d" onClick={onDelete}>Delete image</button> <button className="btn" onClick={() => setAsk(false)}>Cancel</button></span>}
+        <button className="btn p" disabled={!alt.trim()} onClick={() => onSave(alt, cap)}>
+          Save changes
+        </button>
+        {!ask ? <button className="btn d"
+          onClick={() => setAsk(true)}>Delete</button> : <span className="delete-prompt">
+          Delete this image for good?
+          <button className="btn d" onClick={onDelete}>Delete image</button>
+          <button className="btn" onClick={() => setAsk(false)}>Cancel</button>
+        </span>}
       </div>
     </aside>
   );
@@ -52,12 +71,20 @@ export default function MediaLibrary({ mode, multi, onPick, onClose }: { mode: "
     }
     setLoading(false);
   }, [say]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+  }, [load]);
 
   async function upload(files: FileList | File[]) {
     for (const f of Array.from(files)) {
-      if (!/^image\/(png|jpe?g|webp|gif|avif)$/.test(f.type)) { say(`${f.name} isn't a supported image. Use PNG, JPG, WebP, GIF or AVIF.`, true); continue; }
-      if (f.size > 10 * 1024 * 1024) { say(`${f.name} is over 10 MB. Resize it and try again.`, true); continue; }
+      if (!/^image\/(png|jpe?g|webp|gif|avif)$/.test(f.type)) {
+        say(`${f.name} isn't a supported image. Use PNG, JPG, WebP, GIF or AVIF.`, true);
+        continue;
+      }
+      if (f.size > 10 * 1024 * 1024) {
+        say(`${f.name} is over 10 MB. Resize it and try again.`, true);
+        continue;
+      }
       setBusy((b) => b + 1);
       try {
         const hash = await sha256(f);
@@ -66,20 +93,42 @@ export default function MediaLibrary({ mode, multi, onPick, onClose }: { mode: "
           const it = ex.items[0] as MediaItem;
           say(`${f.name} is already in your library. Using the existing one.`);
           setItems((l) => (l.some((i) => i.id === it.id) ? l : [it, ...l]));
-          if (mode === "pick") setPicked((p) => (multi ? [...p, it.id] : [it.id]));
+          if (mode === "pick") {
+            setPicked((p) => (multi ? [...p, it.id] : [it.id]));
+          }
           continue;
         }
         const s = await (await fetch("/api/admin/media/sign", { method: "POST", headers: H, body: JSON.stringify({ folder }) })).json();
         if (!s.ok) throw new Error(s.error);
         const fd = new FormData();
-        fd.append("file", f); fd.append("api_key", s.apiKey); fd.append("timestamp", String(s.timestamp)); fd.append("signature", s.signature); fd.append("folder", s.folder);
+        fd.append("file", f);
+        fd.append("api_key", s.apiKey);
+        fd.append("timestamp", String(s.timestamp));
+        fd.append("signature", s.signature);
+        fd.append("folder", s.folder);
         const up = await fetch(`https://api.cloudinary.com/v1_1/${s.cloudName}/image/upload`, { method: "POST", body: fd });
         const u = await up.json().catch(() => ({}));
         if (!up.ok) throw new Error(u?.error?.message ?? "Cloudinary rejected the upload.");
-        const reg = await (await fetch("/api/admin/media", { method: "POST", headers: H, body: JSON.stringify({ publicId: u.public_id, url: u.secure_url, width: u.width, height: u.height, format: u.format, bytes: u.bytes, hash, folder, alt: f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ") }) })).json();
+        const reg = await (await fetch("/api/admin/media", {
+          method: "POST", headers: H,
+          body: JSON.stringify({
+            publicId: u.public_id,
+            url: u.secure_url,
+            width: u.width,
+            height: u.height,
+            format: u.format,
+            bytes: u.bytes,
+            hash, folder,
+            alt: f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ")
+          })
+        })).json();
         if (!reg.ok) throw new Error(reg.error);
         setItems((l) => [reg.item, ...l]);
-        if (mode === "manage") setSel(reg.item.id); else setPicked((p) => (multi ? [...p, reg.item.id] : [reg.item.id]));
+        if (mode === "manage") {
+          setSel(reg.item.id);
+        } else {
+          setPicked((p) => (multi ? [...p, reg.item.id] : [reg.item.id]));
+        }
         say(`${f.name} uploaded`);
       } catch (e) {
         say(`${f.name} couldn't upload: ${e instanceof Error ? e.message : "unknown error"}. Try again.`, true);
@@ -90,14 +139,24 @@ export default function MediaLibrary({ mode, multi, onPick, onClose }: { mode: "
   }
 
   async function save(id: string, alt: string, caption: string) {
-    const d = await (await fetch(`/api/admin/media/${id}`, { method: "PATCH", headers: H, body: JSON.stringify({ alt, caption }) })).json().catch(() => ({}));
-    if (!d.ok) return say(d.error ?? "Couldn't save changes. Try again.", true);
+    const d = await (await fetch(`/api/admin/media/${id}`, {
+      method: "PATCH",
+      headers: H,
+      body: JSON.stringify({ alt, caption })
+    })).json().catch(() => ({}));
+    if (!d.ok) {
+      return say(d.error ?? "Couldn't save changes. Try again.", true);
+    }
     setItems((l) => l.map((i) => (i.id === id ? { ...i, alt, caption } : i)));
     say("Saved");
   }
   async function del(id: string) {
-    const d = await (await fetch(`/api/admin/media/${id}`, { method: "DELETE" })).json().catch(() => ({}));
-    if (!d.ok) return say(d.error ?? "Couldn't delete the image. Try again.", true);
+    const d = await (await fetch(`/api/admin/media/${id}`, {
+      method: "DELETE"
+    })).json().catch(() => ({}));
+    if (!d.ok) {
+      return say(d.error ?? "Couldn't delete the image. Try again.", true);
+    }
     setItems((l) => l.filter((i) => i.id !== id));
     setSel(null);
     say("Image deleted");
@@ -111,10 +170,21 @@ export default function MediaLibrary({ mode, multi, onPick, onClose }: { mode: "
     <div className={`lib ${mode}`}>
       <div className="libbar">
         <input aria-label="Search images" placeholder="Search by name or alt text" value={q} onChange={(e) => setQ(e.target.value)} />
-        <label className="chk"><input type="checkbox" checked={unused} onChange={(e) => setUnused(e.target.checked)} /> Unused only</label>
-        <select aria-label="Upload folder" value={folder} onChange={(e) => setFolder(e.target.value)}><option value="projects">Projects</option><option value="site">Site</option><option value="misc">Misc</option></select>
+        <label className="chk">
+          <input type="checkbox" checked={unused} onChange={(e) => setUnused(e.target.checked)} />
+          Unused only
+        </label>
+        <select aria-label="Upload folder" value={folder} onChange={(e) => setFolder(e.target.value)}>
+          <option value="projects">Projects</option>
+          <option value="site">Site</option>
+          <option value="misc">Misc</option>
+        </select>
         <button className="btn" onClick={() => fileRef.current?.click()}>{busy ? `Uploading ${busy}…` : "Upload images"}</button>
-        <input ref={fileRef} hidden type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/avif" onChange={(e) => { if (e.target.files) upload(e.target.files); e.target.value = ""; }} />
+        <input ref={fileRef} hidden type="file" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+          onChange={(e) => {
+            if (e.target.files)
+              upload(e.target.files); e.target.value = "";
+          }} />
         {mode === "pick" && (
           <>
             <button className="btn p" disabled={!picked.length} onClick={() => onPick?.(items.filter((i) => picked.includes(i.id)))}>{picked.length ? `Use ${picked.length} image${picked.length > 1 ? "s" : ""}` : "Select an image"}</button>

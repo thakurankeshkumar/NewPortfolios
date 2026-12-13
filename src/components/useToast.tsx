@@ -12,9 +12,12 @@ export function useToast() {
     setT({ t: text, bad });
     timer.current = setTimeout(() => setT(null), 4200);
   }, []);
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
   const node = mounted && t ? createPortal(
-    <div className={`toast ${t.bad ? "bad" : ""}`} role={t.bad ? "alert" : "status"} aria-live={t.bad ? "assertive" : "polite"}>{t.t}</div>,
+    <div className={`toast ${t.bad ? "bad" : ""}`} role={t.bad ? "alert" : "status"}
+      aria-live={t.bad ? "assertive" : "polite"}>{t.t}</div>,
     document.body,
   ) : null;
   return { say, node };
