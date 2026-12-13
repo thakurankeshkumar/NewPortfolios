@@ -11,8 +11,11 @@ export async function middleware(req: NextRequest) {
   if (pathname === "/api/admin/login") {
     res = NextResponse.next();
   } else if (pathname === "/admin/login") {
-    if (session) res = NextResponse.redirect(new URL("/admin", req.url));
-    else res = (await verifyToken(req.cookies.get(GATE)?.value)) ? NextResponse.next() : hide(req);
+    if (session) {
+      res = NextResponse.redirect(new URL("/admin", req.url));
+    } else {
+      res = (await verifyToken(req.cookies.get(GATE)?.value)) ? NextResponse.next() : hide(req);
+    }
   } else if (pathname.startsWith("/api/")) {
     res = session ? NextResponse.next() : NextResponse.json({ ok: false, error: "Your session expired. Sign in again." }, { status: 401 });
   } else {
