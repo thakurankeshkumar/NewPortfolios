@@ -6,7 +6,10 @@ export const GATE = "gate";
 const key = () => new TextEncoder().encode(process.env.JWT_SECRET ?? "");
 
 export async function signToken(sub: string, ttl: string) {
-  return new SignJWT({}).setSubject(sub).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime(ttl).sign(key());
+  return new SignJWT({}).setSubject(sub).setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(ttl)
+    .sign(key());
 }
 
 export async function verifyToken(token?: string) {

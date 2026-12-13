@@ -13,10 +13,22 @@ export async function listMedia(filter: Record<string, unknown> = {}): Promise<M
     const ids = new Set([p.coverMedia, ...(p.gallery ?? [])].filter(Boolean).map(String));
     ids.forEach((id) => used.set(id, [...(used.get(id) ?? []), p.title]));
   }
-  for (const p of posts) if (p.coverMedia) used.set(String(p.coverMedia), [...(used.get(String(p.coverMedia)) ?? []), `Post: ${p.title}`]);
-  for (const c of st?.content?.items ?? []) if (c.thumbId) used.set(c.thumbId, [...(used.get(c.thumbId) ?? []), `Content: ${c.title}`]);
+  for (const p of posts) {
+    if (p.coverMedia) used.set(String(p.coverMedia), [...(used.get(String(p.coverMedia)) ?? []), `Post: ${p.title}`]);
+  }
+  for (const c of st?.content?.items ?? []) {
+    if (c.thumbId) used.set(c.thumbId, [...(used.get(c.thumbId) ?? []), `Content: ${c.title}`]);
+  }
   return docs.map((d) => ({
-    id: String(d._id), url: d.url, publicId: d.publicId, width: d.width ?? 0, height: d.height ?? 0, bytes: d.bytes ?? 0,
-    alt: d.alt ?? "", caption: d.caption ?? "", folder: d.folder ?? "projects", usedIn: used.get(String(d._id)) ?? [],
+    id: String(d._id),
+    url: d.url,
+    publicId: d.publicId,
+    width: d.width ?? 0,
+    height: d.height ?? 0,
+    bytes: d.bytes ?? 0,
+    alt: d.alt ?? "",
+    caption: d.caption ?? "",
+    folder: d.folder ?? "projects",
+    usedIn: used.get(String(d._id)) ?? [],
   }));
 }
